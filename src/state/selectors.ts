@@ -14,6 +14,7 @@ import {
 import type {
   Certainty,
   Course,
+  CourseTag,
   Program,
   QuarterId,
   ReqStatus,
@@ -370,4 +371,66 @@ export type PrecedentDecision = 'approved' | 'denied' | 'mixed'
 export function precedentDecision(p: { approved: number; denied: number }): PrecedentDecision {
   if (p.approved && p.denied) return 'mixed'
   return p.approved ? 'approved' : 'denied'
+}
+
+// ---------------------------------------------------------------- planner helpers
+
+export function quarterUnits(s: AppState, q: QuarterId | string) {
+  return (s.placements[q] ?? []).reduce((sum, t) => sum + placedUnits(t), 0)
+}
+
+/** Display name for a planner token (course code or placeholder item). */
+export function tokenName(token: string) {
+  if (!isItemToken(token)) return token
+  const hit = getItem(itemIdFromToken(token))
+  return hit ? (hit.area.chipLabel ?? hit.item.label) : token
+}
+
+/** CS / STAT / BOTH / SCHOOL tag for a planner card. */
+export function tokenTag(token: string, school: School): CourseTag {
+  if (isItemToken(token)) {
+    const p = getItem(itemIdFromToken(token))?.area.program
+    return p === 'cs' ? 'CS' : p === 'stat' ? 'STAT' : 'SCHOOL'
+  }
+  if (countsForBoth().includes(token)) return 'BOTH'
+  const programs = itemsForCourse(token)
+    .filter(({ area }) => area.schools.includes(school))
+    .map(({ area }) => area.program)
+  return programs.includes('cs') ? 'CS' : programs.includes('stat') ? 'STAT' : 'SCHOOL'
+}
+
+/** Required courses for the school that are neither done, enrolled, pending nor placed. */
+export function unplacedCourses(s: AppState, school: School) {
+  const codes = new Set<string>()
+  areasFor(school).forEach((a) =>
+    a.items.forEach((i) => {
+      if (i.courseCode && itemStatus(s, i) === 'not_started') codes.add(i.courseCode)
+    }),
+  )
+  return [...codes]
+}
+
+/** A one-click fix for a planner conflict, if there is a safe move. */
+export function conflictFix(s: AppState, c: Conflict): { token: string; to: QuarterId; label: string } | null {
+  if (!c.course || (c.kind !== 'term' && c.kind !== 'prereq')) return null
+  const course = getCourse(c.course)
+  if (!course) return null
+  const from = quarterIndex(c.quarter)
+  // Earliest quarter where every prereq is already satisfied.
+  const minIndex = Math.max(
+    -1,
+    ...course.prereqs.map((p) => {
+      if (isCourseDone(s, p) || isEnrolledNow(s, p) || s.requests.some((r) => r.stage !== 'decided' && r.to.includes(p))) return -1
+      const pq = plannedQuarterOf(s, p)
+      return pq ? quarterIndex(pq) : 99
+    }),
+  )
+  const candidates = Object.keys(s.placements)
+    .map((id) => quarters.find((q) => q.id === id)!)
+    .filter((q) => q.id !== c.quarter && quarterIndex(q.id) > minIndex && course.offered.includes(q.term))
+    .filter((q) => quarterUnits(s, q.id) + course.units <= MAX_UNITS_PER_QUARTER)
+    // Nearest quarter first; prefer earlier on ties (keeps graduation on track).
+    .sort((a, b) => Math.abs(quarterIndex(a.id) - from) - Math.abs(quarterIndex(b.id) - from) || quarterIndex(a.id) - quarterIndex(b.id))
+  const to = candidates[0]
+  return to ? { token: c.course, to: to.id, label: `Move ${c.course} to ${to.label}` } : null
 }

@@ -112,6 +112,47 @@ All A6 numbers and quotes come from the A6 table in `CLAUDE.md`. Nothing here is
 
 ---
 
+## Quarter Planner (Stage 4)
+
+### Remaining requirements beside the plan, with real drag and drop
+- **Serves:** T3 · N1
+- **Principles:** Recognition rather than recall · Direct manipulation.
+- **Change since A5 (Sketch F):**
+  - The left column is derived from the data. It lists requirements with no course yet (Systems breadth, Tech elective ×2, Stats 300-level elective, Engineering distribution), plus any required course that has been un-planned.
+  - Chips drag into quarters and become "course not chosen yet" placeholders. Cards drag between quarters, or back to the left column to un-plan.
+  - Keyboard dragging works through each card's grip handle.
+  - Spring 2028 was added so the plan reaches the June 2028 graduation.
+  - Fall 2026 appears as a read-only "This quarter" strip, because that's where the duplicate-credit conflicts live.
+
+### Inline warnings before the graduation check
+- **Serves:** T3, T4
+- **Principles:** Error prevention · Help users recognize, diagnose, and recover from errors.
+- **Change:** Warnings appear on the card the moment it lands, each saying what's wrong and offering a one-click fix:
+  - **Missing prerequisite:** dragging COMP_SCI 214 to Fall 2027 flags COMP_SCI 336 and offers "Move COMP_SCI 336 to Winter 2028".
+  - **Not usually offered:** STAT 350 in Winter 2028 offers "Move STAT 350 to Fall 2027".
+  - **Over the unit limit:** a 5th course turns the quarter header orange.
+
+  Sketch F showed a "missing prereq" while 214 sat in an earlier quarter, so A7 shows it only when the order is actually wrong. Uncertain prerequisites are not treated as conflicts. Instead an italic note reads "Assumes you pass COMP_SCI 211 this quarter (Assumed)", which keeps certainty visible in planning too.
+
+### Graduation check bar that jumps to each conflict
+- **Serves:** T3, T4
+- **Principles:** Visibility of system status · Help users recover from errors.
+- **Change:** The sticky bottom bar shows "N conflicts to resolve" in orange, or "No conflicts" in purple. Each click scrolls to and pulses the next conflict ("2 of 2: STAT 350 is usually offered Fall/Spring only."). It also counts requirements not yet planned.
+
+### Undo for every move
+- **Serves:** T4
+- **A6 evidence (Q3):** Participants suggested an undo. P2: "Don't move my classes without asking. I put 214 in spring on purpose."
+- **Principles:** User control and freedom.
+- **Change:** Every drag and one-click fix shows a toast ("Moved STAT 350 → Fall 2027 · Undo"). The header button names the move it will undo, and ⌘Z / Ctrl+Z also works.
+
+### Change-alert suggestions and the conflict banner live on the plan too
+- **Serves:** T4 · N3
+- **A6 evidence (Q3):** 5/6 would rather the app ask first. Only 2/6 read all three changes before going back to the plan.
+- **Principles:** User control and freedom · Visibility.
+- **Change:** After the CSC148 approval, the planner never moves anything by itself. COMP_SCI 214 shows "Suggestion: can move up to Winter 2027 [Apply] [Dismiss]". An orange banner, "You're enrolled in COMP_SCI 211 this quarter. Drop it? [Mark to drop] [Keep it]", stays at the top until it's resolved, so students who skip the alert still see the conflict.
+
+---
+
 ## Sketch contradictions fixed for A7
 1. COMP_SCI 211 = Fundamentals II; COMP_SCI 214 = Data Structures (Sketch A had 214 as both).
 2. "Discrete math · from U of T transfer · Pending" (A) matched no request. It is now COMP_SCI 212, completed at NU.
