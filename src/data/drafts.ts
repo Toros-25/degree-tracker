@@ -78,3 +78,27 @@ export function duplicateFollowUp(r: TransferRequest, code: string): Draft {
     ].join('\n'),
   }
 }
+
+/** "Ask an adviser" from the Change Alert — reflects what the student decided so far. */
+export function adviserFollowUp(opts: { approvedOn: string; moved214: boolean | null; dropping211: boolean | null }): Draft {
+  const plan: string[] = []
+  if (opts.dropping211 === true) plan.push('drop COMP_SCI 211 this quarter, since the transfer now covers it')
+  if (opts.dropping211 === false) plan.push('keep COMP_SCI 211 this quarter for now')
+  if (opts.moved214 === true) plan.push('move COMP_SCI 214 up to Winter 2027')
+  if (opts.moved214 === false) plan.push('keep COMP_SCI 214 in Spring 2027')
+  return {
+    to: contacts.find((c) => c.id === 'cs-adviser') ?? contacts[0],
+    subject: 'Plan check after my CSC148 transfer credit was approved',
+    body: [
+      'Hello,',
+      '',
+      `My transfer credit for University of Toronto CSC148 was approved as COMP_SCI 211 on ${formatDate(opts.approvedOn)}.`,
+      plan.length ? `I'm planning to ${plan.join(' and ')}.` : "I haven't changed my plan yet.",
+      '',
+      `Does this still keep me on track to graduate in ${student.expectedGrad} with the Statistics second major? Could we look at it together?`,
+      '',
+      'Thank you,',
+      student.name,
+    ].join('\n'),
+  }
+}

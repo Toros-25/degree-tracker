@@ -10,6 +10,7 @@ import {
   enrolledNow,
   quarters,
   requirementAreas,
+  transferRequests as seedRequests,
 } from '../data/alex'
 import type {
   Certainty,
@@ -433,4 +434,17 @@ export function conflictFix(s: AppState, c: Conflict): { token: string; to: Quar
     .sort((a, b) => Math.abs(quarterIndex(a.id) - from) - Math.abs(quarterIndex(b.id) - from) || quarterIndex(a.id) - quarterIndex(b.id))
   const to = candidates[0]
   return to ? { token: c.course, to: to.id, label: `Move ${c.course} to ${to.label}` } : null
+}
+
+// ---------------------------------------------------------------- change alert
+
+/** The same state with the demo decision rolled back — used for the Before/After comparison. */
+export function beforeEvent(s: AppState): AppState {
+  const original = seedRequests.find((r) => r.id === demoEvent.requestId)!
+  return { ...s, requests: s.requests.map((r) => (r.id === demoEvent.requestId ? original : r)), droppedEnrollments: [], keptEnrollments: [] }
+}
+
+/** Open decisions left from the event (suggestions not yet applied or dismissed). */
+export function openSuggestions(s: AppState) {
+  return s.eventFired ? demoEvent.suggestions.filter((sg) => s.suggestions[sg.id] === 'open') : []
 }

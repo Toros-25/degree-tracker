@@ -153,6 +153,42 @@ All A6 numbers and quotes come from the A6 table in `CLAUDE.md`. Nothing here is
 
 ---
 
+## Change Alert + demo event (Stage 5)
+
+### Notification when an official decision arrives
+- **Serves:** T4 · N3
+- **A6 evidence (Q3):** 6/6 participants wanted an alert.
+- **Principles:** Visibility of system status.
+- **Change since A5 (Sketch G):** On desktop the alert is a toast that appears on whatever screen you're on. Under 640px it is styled as a phone push notification. The text is derived from the event: "Your transfer credit for U of T CSC148 was APPROVED as COMP_SCI 211. Your plan was updated: 1 official change applied, 1 suggested move, 1 conflict found." A "What changed" bell in the top bar shows how many items are left to review.
+
+### Hybrid update: official decisions apply automatically, plan moves are only suggested
+- **Serves:** T4 · N3
+- **A6 evidence (Q3):** 5/6 would rather the app ask first, vs 1/6 who prefer it just does it. P2: "Don't move my classes without asking. I put 214 in spring on purpose." P5: "Honestly, if it's right, just do it." P6: "Marking a class done is fine, just ask before moving stuff."
+- **Principles:** User control and freedom · Visibility · Consistency.
+- **Change:**
+  - COMP_SCI 211 → Done (Official) is applied the moment the decision arrives: the CS degree goes 55% → 60%, the CSC148 request becomes "Approved Nov 3", and "Waiting on departments" drops from 3 to 2. It is labelled "Applied automatically", with a note that official decisions can't be undone here.
+  - The plan changes are suggestions with **Apply / Dismiss**: move COMP_SCI 214 to Winter 2027, and drop COMP_SCI 211 this quarter.
+  - **Accept all** is there for P5-style students, and **Undo** reverts the last choice.
+  - The same suggestions appear on the Planner, on the 214 card and as the 211 banner, so the decision can be made from either place.
+
+### Summary and conflict at the top
+- **Serves:** T4
+- **A6 evidence (Q3):** Only 2/6 read all three changes before going back to the plan.
+- **Principles:** Progressive disclosure · Help users recognize errors.
+- **Change:** The first thing on the page is a one-line summary ("U of T CSC148 approved → COMP_SCI 211 is done. 1 conflict needs your decision.") with the conflict and its buttons inside it. Students who read nothing else still see the conflict. The summary updates as decisions are made ("… Nothing left to decide.").
+
+### Before/After toggle with derived numbers
+- **Serves:** T4 · N1
+- **Principles:** Visibility of system status · Transparency.
+- **Change:** The ring and a small comparison (requirements complete 11 → 12 of 20; Fundamentals II Pending → Done (Official); waiting on a department 3 → 2; planner conflicts) are recomputed from the same state with the decision rolled back. Nothing is hard-coded.
+
+### Review plan and Ask an adviser
+- **Serves:** T4 → T2 loop · N3
+- **Principles:** Recognition rather than recall · Help users recover.
+- **Change:** **Review plan** opens the Planner with COMP_SCI 214 highlighted. **Ask an adviser** opens a draft that reflects what the student decided ("I'm planning to drop COMP_SCI 211 … and move COMP_SCI 214 up to Winter 2027"). It is copy-only and nothing is sent. On Transfer Credits, the COMP_SCI 211 duplicate-credit banner links to this decision instead of opening a second email.
+
+---
+
 ## Sketch contradictions fixed for A7
 1. COMP_SCI 211 = Fundamentals II; COMP_SCI 214 = Data Structures (Sketch A had 214 as both).
 2. "Discrete math · from U of T transfer · Pending" (A) matched no request. It is now COMP_SCI 212, completed at NU.

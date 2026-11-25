@@ -36,7 +36,7 @@ export function DemoPanel() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-[60]">
+    <div className="fixed bottom-4 left-4 z-[60] max-sm:bottom-auto max-sm:left-auto max-sm:right-3 max-sm:top-[180px]">
       {open && (
         <div className="animate-fade-in mb-2 w-72 rounded-xl border border-line bg-panel p-4 shadow-2xl" role="dialog" aria-label="Demo controls">
           <p className="mb-3 text-xs font-bold uppercase tracking-wider text-muted">Demo controls</p>

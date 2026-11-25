@@ -4,6 +4,7 @@ import { AppStateProvider } from './state/AppState'
 import { TopBar } from './components/TopBar'
 import { Footer } from './components/Footer'
 import { DemoPanel } from './components/DemoPanel'
+import { EventNotification } from './components/EventNotification'
 import Overview from './pages/Overview'
 import TransferCredits from './pages/TransferCredits'
 import Planner from './pages/Planner'
@@ -24,7 +25,7 @@ export default function App() {
         <ScrollToTop />
         <div className="flex min-h-screen flex-col">
           <TopBar />
-          <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8">
+          <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8 max-sm:px-4 max-sm:py-5">
             <Routes>
               <Route path="/" element={<Overview />} />
               <Route path="/transfer" element={<TransferCredits />} />
@@ -35,6 +36,7 @@ export default function App() {
           </main>
           <Footer />
         </div>
+        <EventNotification />
         <DemoPanel />
       </HashRouter>
     </AppStateProvider>
