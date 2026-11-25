@@ -1,0 +1,70 @@
+@import 'tailwindcss';
+
+/* Design tokens — match the A5 sketches. Orange text/fills are darkened where needed for WCAG AA. */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #f7f5f0;
+  --color-panel: #fbfaf7;
+  --color-line: #e2ded5;
+  --color-line-strong: #cfc9bd;
+  --color-ink: #1f1b2d;
+  --color-muted: #5b5768;
+
+  --color-nu-50: #f4f0fa;
+  --color-nu-100: #e8e0f3;
+  --color-nu-200: #cfc0e6;
+  --color-nu-300: #a993cf;
+  --color-nu-600: #4e2a84;
+  --color-nu-700: #40226d;
+  --color-nu-800: #2f1952;
+
+  /* Pending / warning orange. 400 is the brand orange (#E8842C) — use only with dark text. */
+  --color-warn-50: #fdf2e7;
+  --color-warn-100: #fbe4cd;
+  --color-warn-200: #f6c99c;
+  --color-warn-400: #e8842c;
+  --color-warn-700: #a14b0c;
+  --color-warn-900: #3b1d05;
+
+  --color-sand-150: #ebe8e2;
+  --color-sand-250: #dcd8d0;
+  --color-sand-600: #4a4655;
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-nu-300);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(78 42 132 / 0.45); }
+  100% { box-shadow: 0 0 0 14px rgb(78 42 132 / 0); }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1s ease-out 3;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.animate-slide-in-right {
+  animation: slide-in-right 180ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 160ms ease-out;
+}

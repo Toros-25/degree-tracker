@@ -1,0 +1,270 @@
+// Pure derivations from AppState. Components never hard-code counts — they call these.
+
+import {
+  CURRENT_QUARTER,
+  MAX_UNITS_PER_QUARTER,
+  TODAY,
+  completions,
+  courses,
+  demoEvent,
+  enrolledNow,
+  quarters,
+  requirementAreas,
+} from '../data/alex'
+import type {
+  Certainty,
+  Course,
+  Program,
+  QuarterId,
+  ReqStatus,
+  RequirementArea,
+  RequirementItem,
+  School,
+  TransferRequest,
+} from '../data/types'
+import type { AppState } from './AppState'
+
+// ---------------------------------------------------------------- lookups
+
+const courseMap = new Map(courses.map((c) => [c.code, c]))
+export const getCourse = (code: string): Course | undefined => courseMap.get(code)
+
+const itemMap = new Map<string, { item: RequirementItem; area: RequirementArea }>()
+requirementAreas.forEach((area) => area.items.forEach((item) => itemMap.set(item.id, { item, area })))
+export const getItem = (id: string) => itemMap.get(id)
+
+export const quarterIndex = (id: QuarterId | string) => quarters.findIndex((q) => q.id === id)
+export const quarterLabel = (id: QuarterId | string) => quarters.find((q) => q.id === id)?.label ?? id
+
+export const ITEM_TOKEN = 'item:'
+export const isItemToken = (token: string) => token.startsWith(ITEM_TOKEN)
+export const itemIdFromToken = (token: string) => token.slice(ITEM_TOKEN.length)
+
+export function daysBetween(fromIso: string, toIso: string = TODAY) {
+  const ms = new Date(toIso + 'T12:00:00').getTime() - new Date(fromIso + 'T12:00:00').getTime()
+  return Math.round(ms / 86_400_000)
+}
+
+export function formatDate(iso: string) {
+  return new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+// ---------------------------------------------------------------- requests & courses
+
+export const getRequest = (s: AppState, id: string) => s.requests.find((r) => r.id === id)
+
+export const isApproved = (r: TransferRequest | undefined) => r?.stage === 'decided' && r.decision === 'approved'
+
+/** Map of course code → approved transfer request that covers it. */
+export function transferCredits(s: AppState) {
+  const map = new Map<string, TransferRequest>()
+  s.requests.filter(isApproved).forEach((r) => r.to.forEach((code) => map.set(code, r)))
+  return map
+}
+
+export function isCourseDone(s: AppState, code: string) {
+  return completions.some((c) => c.code === code) || transferCredits(s).has(code)
+}
+
+/** How the course was completed, for drawer copy. */
+export function completionSource(s: AppState, code: string) {
+  const nu = completions.find((c) => c.code === code)
+  if (nu && nu.via.kind === 'nu') return `Completed at Northwestern · ${quarterLabel(nu.via.quarter)}`
+  const req = transferCredits(s).get(code)
+  if (req) return `Transfer credit · ${req.from.short} ${req.from.code} (approved ${formatDate(req.dates.decided!)})`
+  return null
+}
+
+export function isEnrolledNow(s: AppState, code: string) {
+  return enrolledNow.includes(code) && !s.droppedEnrollments.includes(code)
+}
+
+/** Quarter a course code or item token is placed in, if any. */
+export function plannedQuarterOf(s: AppState, token: string): QuarterId | undefined {
+  for (const [q, list] of Object.entries(s.placements)) if (list.includes(token)) return q as QuarterId
+  return undefined
+}
+
+// ---------------------------------------------------------------- requirement status
+
+export function effectiveCertainty(s: AppState, item: RequirementItem): Certainty {
+  if (item.pendingRequestId) {
+    const req = getRequest(s, item.pendingRequestId)
+    return req?.stage === 'decided' ? 'official' : 'pending'
+  }
+  return item.certainty ?? 'official'
+}
+
+export function itemStatus(s: AppState, item: RequirementItem): ReqStatus {
+  if (effectiveCertainty(s, item) === 'pending') return 'pending'
+  const code = item.courseCode
+  if (code) {
+    if (isCourseDone(s, code)) return 'done'
+    if (isEnrolledNow(s, code)) return 'in_progress'
+    if (plannedQuarterOf(s, code)) return 'planned'
+    return 'not_started'
+  }
+  return plannedQuarterOf(s, ITEM_TOKEN + item.id) ? 'planned' : 'not_started'
+}
+
+export const areasFor = (school: School, program?: Program) =>
+  requirementAreas.filter((a) => a.schools.includes(school) && (!program || a.program === program))
+
+export interface Progress {
+  total: number
+  done: number
+  pending: number
+  inProgress: number
+  planned: number
+  notStarted: number
+  /** not done and not pending (Sketch A definition) */
+  remaining: number
+  percent: number
+}
+
+export function progressOf(s: AppState, areas: RequirementArea[]): Progress {
+  const statuses = areas.flatMap((a) => a.items.map((i) => itemStatus(s, i)))
+  const count = (st: ReqStatus) => statuses.filter((x) => x === st).length
+  const total = statuses.length
+  const done = count('done')
+  const pending = count('pending')
+  return {
+    total,
+    done,
+    pending,
+    inProgress: count('in_progress'),
+    planned: count('planned'),
+    notStarted: count('not_started'),
+    remaining: total - done - pending,
+    percent: total ? Math.round((done / total) * 100) : 0,
+  }
+}
+
+export const programProgress = (s: AppState, program: Program, school: School) =>
+  progressOf(s, areasFor(school, program))
+
+/** "CS degree" = CS major + that school's requirements (the ring metric). */
+export const degreeProgress = (s: AppState, school: School) =>
+  progressOf(s, areasFor(school).filter((a) => a.program !== 'stat'))
+
+/** Area-level difference when switching from current to target school. */
+export function schoolDiff(from: School, to: School) {
+  const added = requirementAreas.filter((a) => a.schools.includes(to) && !a.schools.includes(from))
+  const removed = requirementAreas.filter((a) => a.schools.includes(from) && !a.schools.includes(to))
+  return { added, removed }
+}
+
+/** Course codes linked to requirements in both the CS and the Statistics majors. */
+export function countsForBoth(): string[] {
+  const codesIn = (p: Program) =>
+    new Set(requirementAreas.filter((a) => a.program === p).flatMap((a) => a.items.map((i) => i.courseCode).filter(Boolean)))
+  const cs = codesIn('cs')
+  return [...codesIn('stat')].filter((c): c is string => !!c && cs.has(c))
+}
+
+export function itemsForCourse(code: string) {
+  return requirementAreas.flatMap((area) => area.items.filter((i) => i.courseCode === code).map((item) => ({ item, area })))
+}
+
+// ---------------------------------------------------------------- planner checks
+
+export type ConflictKind = 'prereq' | 'term' | 'units' | 'duplicate'
+
+export interface Conflict {
+  id: string
+  kind: ConflictKind
+  course?: string
+  quarter: QuarterId
+  message: string
+  fix: string
+}
+
+export interface PlannerNote {
+  course: string
+  quarter: QuarterId
+  message: string
+}
+
+function placedUnits(token: string) {
+  return isItemToken(token) ? 1 : (getCourse(token)?.units ?? 1)
+}
+
+/** Planner warnings (conflicts) plus non-blocking "Assumed" notes. */
+export function plannerChecks(s: AppState): { conflicts: Conflict[]; notes: PlannerNote[] } {
+  const conflicts: Conflict[] = []
+  const notes: PlannerNote[] = []
+
+  // Duplicate credit: enrolled now in a course already covered by approved transfer credit.
+  const credits = transferCredits(s)
+  enrolledNow.forEach((code) => {
+    const req = credits.get(code)
+    if (!req || !isEnrolledNow(s, code) || s.keptEnrollments.includes(code)) return
+    conflicts.push({
+      id: `duplicate:${code}`,
+      kind: 'duplicate',
+      course: code,
+      quarter: CURRENT_QUARTER,
+      message: `You're enrolled in ${code} this quarter, but ${req.from.short} ${req.from.code} already gives you credit for it.`,
+      fix: code === demoEvent.approvedCourse ? 'Drop it?' : `Check with ${req.dept}`,
+    })
+  })
+
+  for (const [qid, tokens] of Object.entries(s.placements) as [QuarterId, string[]][]) {
+    const q = quarters.find((x) => x.id === qid)!
+    const units = tokens.reduce((sum, t) => sum + placedUnits(t), 0)
+    if (units > MAX_UNITS_PER_QUARTER) {
+      conflicts.push({
+        id: `units:${qid}`,
+        kind: 'units',
+        quarter: qid,
+        message: `${q.label} has ${units} units — the limit is ${MAX_UNITS_PER_QUARTER}.`,
+        fix: 'Move a course to a lighter quarter',
+      })
+    }
+    tokens.forEach((token) => {
+      if (isItemToken(token)) return
+      const course = getCourse(token)
+      if (!course) return
+      if (!course.offered.includes(q.term)) {
+        conflicts.push({
+          id: `term:${token}`,
+          kind: 'term',
+          course: token,
+          quarter: qid,
+          message: `${token} is usually offered ${course.offered.join('/')} only.`,
+          fix: `Move to a ${course.offered.join(' or ')} quarter`,
+        })
+      }
+      course.prereqs.forEach((p) => {
+        if (isCourseDone(s, p)) return
+        if (isEnrolledNow(s, p)) {
+          notes.push({ course: token, quarter: qid, message: `Assumes you pass ${p} this quarter (Assumed).` })
+          return
+        }
+        const pendingReq = s.requests.find((r) => r.stage !== 'decided' && r.to.includes(p))
+        if (pendingReq) {
+          notes.push({ course: token, quarter: qid, message: `Assumes ${pendingReq.from.short} ${pendingReq.from.code} → ${p} is approved (Pending).` })
+          return
+        }
+        const pq = plannedQuarterOf(s, p)
+        if (pq && quarterIndex(pq) < quarterIndex(qid)) return
+        conflicts.push({
+          id: `prereq:${token}:${p}`,
+          kind: 'prereq',
+          course: token,
+          quarter: qid,
+          message: `Missing prerequisite: ${p} must be completed before ${q.label}.`,
+          fix: pq ? `Move ${p} earlier or ${token} later` : `Plan ${p} in an earlier quarter`,
+        })
+      })
+    })
+  }
+  return { conflicts, notes }
+}
+
+/** Requirement items with no course and no placement → planner chips. */
+export function remainingItems(s: AppState, school: School) {
+  return areasFor(school).flatMap((area) =>
+    area.items.filter((i) => !i.courseCode && itemStatus(s, i) === 'not_started').map((item) => ({ item, area })),
+  )
+}
