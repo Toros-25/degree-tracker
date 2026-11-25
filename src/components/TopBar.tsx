@@ -8,6 +8,7 @@ export const navItems = [
   { to: '/', label: 'Overview' },
   { to: '/transfer', label: 'Transfer Credits' },
   { to: '/planner', label: 'Planner' },
+  { to: '/abroad', label: 'Study Abroad' },
 ]
 
 export function TopBar() {

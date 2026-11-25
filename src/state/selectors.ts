@@ -10,9 +10,12 @@ import {
   enrolledNow,
   quarters,
   requirementAreas,
+  student,
   transferRequests as seedRequests,
 } from '../data/alex'
 import type {
+  AbroadCourse,
+  AbroadProgram,
   Certainty,
   Course,
   CourseTag,
@@ -448,3 +451,103 @@ export function beforeEvent(s: AppState): AppState {
 export function openSuggestions(s: AppState) {
   return s.eventFired ? demoEvent.suggestions.filter((sg) => s.suggestions[sg.id] === 'open') : []
 }
+
+// ---------------------------------------------------------------- study abroad preview
+
+export interface AbroadPreview {
+  quarter: QuarterId
+  /** Pre-approved courses Alex would take abroad, and the plan token each one covers */
+  taken: { course: AbroadCourse; token: string }[]
+  /** NU courses that had to leave the abroad quarter, and where they went (null = no room) */
+  moved: { token: string; from: QuarterId; to: QuarterId | null }[]
+  /** Planner conflicts the trip would create (beyond today's) */
+  newConflicts: Conflict[]
+  placements: Record<string, string[]>
+  ok: boolean
+  reason: string | null
+}
+
+/**
+ * Simulate going abroad for one quarter against the live plan:
+ * take up to 4 pre-approved courses, re-home every NU course displaced from that quarter
+ * in the earliest valid quarter, then re-run the planner's own checks.
+ */
+export function previewAbroad(s: AppState, program: AbroadProgram): AbroadPreview {
+  const Q = program.quarter
+  const original = s.placements[Q] ?? []
+  const usedItems = new Set<string>()
+
+  const tokenFor = (c: AbroadCourse): string | null => {
+    if (c.nuEquivalent && getCourse(c.nuEquivalent)) {
+      const code = c.nuEquivalent
+      if (isCourseDone(s, code) || isEnrolledNow(s, code) || s.requests.some((r) => r.stage !== 'decided' && r.to.includes(code))) return null
+      return code
+    }
+    if (c.fills) {
+      const area = requirementAreas.find((a) => a.id === c.fills)
+      const open = area?.items.find((i) => !i.courseCode && !usedItems.has(i.id) && itemStatus(s, i) !== 'done' && !plannedQuarterOf(s, ITEM_TOKEN + i.id))
+      const planned = area?.items.find((i) => !i.courseCode && !usedItems.has(i.id) && plannedQuarterOf(s, ITEM_TOKEN + i.id))
+      const pick = open ?? planned
+      if (!pick) return null
+      usedItems.add(pick.id)
+      return ITEM_TOKEN + pick.id
+    }
+    return null
+  }
+
+  // Prefer courses that cover what's already planned for that quarter, then elective slots, then the rest.
+  const candidates = program.courses
+    .filter((c) => c.status === 'pre_approved')
+    .sort((a, b) => {
+      const rank = (c: AbroadCourse) => (c.nuEquivalent && original.includes(c.nuEquivalent) ? 0 : c.fills ? 1 : 2)
+      return rank(a) - rank(b)
+    })
+  const taken: AbroadPreview['taken'] = []
+  for (const c of candidates) {
+    if (taken.length >= MAX_UNITS_PER_QUARTER) break
+    const token = tokenFor(c)
+    if (token && !taken.some((t) => t.token === token)) taken.push({ course: c, token })
+  }
+  const takenTokens = new Set(taken.map((t) => t.token))
+
+  const placements: Record<string, string[]> = Object.fromEntries(
+    Object.entries(s.placements).map(([q, list]) => [q, list.filter((t) => !takenTokens.has(t))]),
+  )
+  placements[Q] = [...takenTokens]
+  const displaced = original.filter((t) => !takenTokens.has(t))
+
+  const units = (q: string) => (placements[q] ?? []).reduce((n, t) => n + placedUnits(t), 0)
+  const prereqsBefore = (token: string, qIdx: number) =>
+    isItemToken(token) ||
+    (getCourse(token)?.prereqs ?? []).every((p) => {
+      if (isCourseDone(s, p) || isEnrolledNow(s, p) || s.requests.some((r) => r.stage !== 'decided' && r.to.includes(p))) return true
+      const pq = Object.entries(placements).find(([, list]) => list.includes(p))?.[0]
+      return pq !== undefined && quarterIndex(pq) < qIdx
+    })
+
+  const moved: AbroadPreview['moved'] = displaced.map((token) => {
+    const course = isItemToken(token) ? undefined : getCourse(token)
+    const to = Object.keys(placements)
+      .filter((q) => q !== Q)
+      .sort((a, b) => quarterIndex(a) - quarterIndex(b))
+      .find((q) => {
+        const term = quarters.find((x) => x.id === q)!.term
+        return units(q) < MAX_UNITS_PER_QUARTER && (!course || course.offered.includes(term)) && prereqsBefore(token, quarterIndex(q))
+      }) as QuarterId | undefined
+    if (to) placements[to] = [...placements[to], token]
+    return { token, from: Q, to: to ?? null }
+  })
+
+  // Re-run the planner's checks on the simulated plan. Courses taken abroad are exempt from NU term offerings.
+  const baseline = new Set(plannerChecks(s).conflicts.map((c) => c.id))
+  const sim = plannerChecks({ ...s, placements }).conflicts.filter((c) => !(c.kind === 'term' && c.quarter === Q))
+  const newConflicts = sim.filter((c) => !baseline.has(c.id))
+  const stuck = moved.find((m) => !m.to)
+  const reason = stuck
+    ? `No room for ${tokenName(stuck.token)} in another quarter before ${student.expectedGrad}.`
+    : newConflicts[0]?.message ?? null
+  return { quarter: Q, taken, moved, newConflicts, placements, ok: !reason, reason }
+}
+
+/** Pre-approved courses that count toward a major or school requirement. */
+export const countingCourses = (p: AbroadProgram) => p.courses.filter((c) => c.status === 'pre_approved')

@@ -2,6 +2,7 @@
 // Store facts only — statuses, counts and percentages are derived in src/state/selectors.ts.
 
 import type {
+  AbroadProgram,
   Completion,
   Contact,
   Course,
@@ -108,6 +109,7 @@ export const contacts: Contact[] = [
   { id: 'stat-office', name: 'Statistics Undergraduate Office', role: 'Director of Undergraduate Studies', dept: 'Statistics' },
   { id: 'math-office', name: 'Mathematics Undergraduate Office', role: 'Transfer credit evaluator', dept: 'Mathematics' },
   { id: 'physics-office', name: 'Physics Department Advising', role: 'Transfer credit evaluator', dept: 'Physics and Astronomy' },
+  { id: 'abroad-office', name: 'Study Abroad Office', role: 'Study abroad adviser', dept: 'Study Abroad' },
 ]
 
 // ---------------------------------------------------------------- pending contexts
@@ -446,3 +448,63 @@ export const demoEvent: DemoEvent = {
 
 /** Drop deadline used in conflict copy. */
 export const DROP_DEADLINE = 'Fri, Nov 13'
+
+// ---------------------------------------------------------------- study abroad (Sketch H, nice-to-have)
+
+/** Fictional partner programs. Course mappings are fictional too. */
+export const abroadPrograms: AbroadProgram[] = [
+  {
+    id: 'copenhagen',
+    name: 'Copenhagen Computing Semester',
+    city: 'Copenhagen, Denmark',
+    region: 'Europe',
+    quarter: 'W27',
+    courses: [
+      { title: 'Machine Learning', fills: 'cs-tech', nuEquivalent: 'COMP_SCI 349', countsToward: 'CS tech elective', status: 'pre_approved' },
+      { title: 'Computer Systems', nuEquivalent: 'COMP_SCI 213', countsToward: 'CS core', status: 'pre_approved' },
+      { title: 'Data Science Methods', nuEquivalent: 'STAT 303-1', countsToward: 'Stats core', status: 'pre_approved' },
+      { title: 'Multivariable Calculus', nuEquivalent: 'MATH 230-1', countsToward: 'Math foundation', status: 'pre_approved' },
+      { title: 'Applied Regression', nuEquivalent: 'STAT 350', countsToward: 'Stats 300-level elective', status: 'pre_approved' },
+      { title: 'Databases', countsToward: '—', status: 'not_evaluated' },
+      { title: 'Danish Culture and Society', countsToward: 'General credit only', status: 'general' },
+    ],
+  },
+  {
+    id: 'madrid',
+    name: 'Madrid Engineering Exchange',
+    city: 'Madrid, Spain',
+    region: 'Europe',
+    quarter: 'S27',
+    courses: [
+      { title: 'Probability Theory', nuEquivalent: 'STAT 320-1', countsToward: 'Stats core', status: 'pre_approved' },
+      { title: 'Data Structures', countsToward: '—', status: 'not_evaluated' },
+      { title: 'Software Engineering', countsToward: '—', status: 'not_evaluated' },
+      { title: 'Intermediate Spanish', countsToward: 'General credit only', status: 'general' },
+    ],
+  },
+  {
+    id: 'melbourne',
+    name: 'Melbourne Direct Enrollment',
+    city: 'Melbourne, Australia',
+    region: 'Oceania',
+    quarter: 'W27',
+    courses: [
+      { title: 'Statistical Learning', fills: 'stat-300', countsToward: 'Stats 300-level elective', status: 'pre_approved' },
+      { title: 'Software Design', fills: 'cs-tech', countsToward: 'CS tech elective', status: 'pre_approved' },
+      { title: 'Operating Systems', countsToward: '—', status: 'not_evaluated' },
+      { title: 'Australian Studies', countsToward: 'General credit only', status: 'general' },
+    ],
+  },
+  {
+    id: 'seoul',
+    name: 'Seoul Engineering Exchange',
+    city: 'Seoul, South Korea',
+    region: 'Asia',
+    quarter: 'F27',
+    courses: [
+      { title: 'Algorithms', countsToward: '—', status: 'not_evaluated' },
+      { title: 'Korean Language I', countsToward: 'General credit only', status: 'general' },
+      { title: 'Korean Society and Technology', countsToward: 'General credit only', status: 'general' },
+    ],
+  },
+]

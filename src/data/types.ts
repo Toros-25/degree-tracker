@@ -143,3 +143,24 @@ export interface DemoEvent {
   notification: string
   suggestions: Suggestion[]
 }
+
+export type AbroadCourseStatus = 'pre_approved' | 'not_evaluated' | 'general'
+
+export interface AbroadCourse {
+  title: string
+  /** Northwestern course code it is approved as (when it maps to a specific course) */
+  nuEquivalent?: string
+  /** Requirement area it fills when it maps to an elective slot rather than a specific course */
+  fills?: string
+  countsToward: string
+  status: AbroadCourseStatus
+}
+
+export interface AbroadProgram {
+  id: string
+  name: string
+  city: string
+  region: 'Europe' | 'Oceania' | 'Asia'
+  quarter: QuarterId
+  courses: AbroadCourse[]
+}

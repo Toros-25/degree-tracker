@@ -9,6 +9,7 @@ const jumps = [
   { to: '/transfer', label: 'Transfer Credits' },
   { to: '/planner', label: 'Planner' },
   { to: '/changes', label: 'What changed' },
+  { to: '/abroad', label: 'Study Abroad' },
 ]
 
 /** Presenter controls: replaces Wizard-of-Oz from A6. Toggle with the Demo button or the ` key. */

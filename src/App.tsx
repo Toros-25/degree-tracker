@@ -9,6 +9,7 @@ import Overview from './pages/Overview'
 import TransferCredits from './pages/TransferCredits'
 import Planner from './pages/Planner'
 import WhatChanged from './pages/WhatChanged'
+import StudyAbroad from './pages/StudyAbroad'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -31,6 +32,7 @@ export default function App() {
               <Route path="/transfer" element={<TransferCredits />} />
               <Route path="/planner" element={<Planner />} />
               <Route path="/changes" element={<WhatChanged />} />
+              <Route path="/abroad" element={<StudyAbroad />} />
               <Route path="*" element={<Overview />} />
             </Routes>
           </main>

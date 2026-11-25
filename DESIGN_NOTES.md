@@ -189,6 +189,28 @@ All A6 numbers and quotes come from the A6 table in `CLAUDE.md`. Nothing here is
 
 ---
 
+## Study Abroad (nice-to-have, Stage 7)
+
+### Compare programs by how many courses count
+- **Serves:** N2 · T3
+- **Principles:** Recognition rather than recall · Visibility.
+- **Change since A5 (Sketch H):**
+  - The bracketed "[Program A — Copenhagen]" placeholders are replaced by fictional programs: Copenhagen Computing Semester, Madrid Engineering Exchange, Melbourne Direct Enrollment and Seoul Engineering Exchange.
+  - Each card shows "N courses count toward CS/Stats" (derived from pre-approved mappings) plus how many are not yet evaluated. Cards are sorted by that count, with Region and Term filters.
+  - The course table separates **Pre-approved** (purple, like other official decisions), **Not yet evaluated** (gray, with *Request evaluation →*, a pre-filled copy-only draft to the Study Abroad Office) and general-credit-only courses.
+
+### Graduation preview that is computed, not asserted
+- **Serves:** T3, T4 · N1
+- **Principles:** Error prevention · Visibility of system status · Transparency.
+- **Change:** Sketch H's "graduation date stays June 2028 ✓" now appears only when it's true. The preview runs against the *live* plan:
+  1. It takes up to 4 pre-approved courses Alex still needs abroad, preferring ones that cover courses already planned for that quarter.
+  2. It moves every displaced Northwestern course to the earliest quarter with room, the right term, and its prerequisites satisfied.
+  3. It re-runs the Planner's own conflict checks on the result.
+
+  For example, Copenhagen (Winter 2027) covers COMP_SCI 213, STAT 303-1, MATH 230-1 and a tech elective, so graduation stays June 2028 ✓. Madrid (Spring 2027) needs one move (COMP_SCI 214 → Winter 2027). Melbourne (Winter 2027) is flagged **at risk**: displacing MATH 230-1 would put STAT 320-1 before its prerequisite. A quarter strip shows the abroad quarter in place, and a "Preview only" note makes clear the plan itself doesn't change. Because it reads the live plan, edits made in the Planner change the preview.
+
+---
+
 ## Consistency audit (Stage 6)
 
 The audit was a scripted sweep in headless Chrome of every screen and both schools, before and after the demo event, at 1280×720 and 1440×900. It opened all 24 requirement drawers, every transfer request and every past-approval row, plus a manual read for wording. Problems found and fixed:

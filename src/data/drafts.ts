@@ -1,7 +1,7 @@
 // Pre-filled follow-up drafts. Nothing is ever sent — the modal only offers Copy.
 
 import { DROP_DEADLINE, contacts, enrolledNow, student } from './alex'
-import type { Contact, RequirementItem, TransferRequest } from './types'
+import type { AbroadCourse, AbroadProgram, Contact, RequirementItem, TransferRequest } from './types'
 import { daysBetween, formatDate } from '../state/selectors'
 
 export interface Draft {
@@ -96,6 +96,25 @@ export function adviserFollowUp(opts: { approvedOn: string; moved214: boolean | 
       plan.length ? `I'm planning to ${plan.join(' and ')}.` : "I haven't changed my plan yet.",
       '',
       `Does this still keep me on track to graduate in ${student.expectedGrad} with the Statistics second major? Could we look at it together?`,
+      '',
+      'Thank you,',
+      student.name,
+    ].join('\n'),
+  }
+}
+
+/** Ask for a course at a partner program to be evaluated (Sketch H "Request evaluation"). */
+export function abroadEvaluationDraft(program: AbroadProgram, course: AbroadCourse, quarterLabel: string): Draft {
+  return {
+    to: contacts.find((c) => c.id === 'abroad-office') ?? contacts[0],
+    subject: `Course evaluation request: ${course.title} (${program.name})`,
+    body: [
+      'Hello,',
+      '',
+      `I'm considering the ${program.name} in ${program.city} for ${quarterLabel}. ` +
+        `“${course.title}” hasn't been evaluated for Northwestern credit yet. Could it be reviewed for my Computer Science or Statistics major?`,
+      '',
+      'I can send the syllabus once the program shares it.',
       '',
       'Thank you,',
       student.name,
