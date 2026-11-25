@@ -237,9 +237,9 @@ export const requirementAreas: RequirementArea[] = [
       text: 'Three 300-level electives. Up to one 200- or 300-level course from another department (for example COMP_SCI 214) may count with approval from the Statistics department.',
     },
     items: [
-      { id: 'stat-300-350', label: 'Stats elective 1', courseCode: 'STAT 350' },
-      { id: 'stat-300-214', label: 'Stats elective 2', courseCode: 'COMP_SCI 214', certainty: 'pending', pending: pendingContexts.cs214Stats },
-      { id: 'stat-300-3', label: 'Stats elective 3' },
+      { id: 'stat-300-350', label: 'Stats 300-level elective 1', courseCode: 'STAT 350' },
+      { id: 'stat-300-214', label: 'Stats 300-level elective 2', courseCode: 'COMP_SCI 214', certainty: 'pending', pending: pendingContexts.cs214Stats },
+      { id: 'stat-300-3', label: 'Stats 300-level elective 3' },
     ],
   },
   {
@@ -390,7 +390,7 @@ export const precedents: Precedent[] = [
   { id: 'p-csc209', institution: 'University of Toronto', short: 'U of T', code: 'CSC209', title: 'Software Tools and Systems Programming', nuEquivalent: null, countsToward: 'General credit only', dept: 'Computer Science', approved: 0, denied: 2, lastYear: 2025, note: 'No direct NU equivalent; counted as general elective credit.' },
   { id: 'p-csc263', institution: 'University of Toronto', short: 'U of T', code: 'CSC263', title: 'Data Structures and Analysis', nuEquivalent: 'COMP_SCI 214', countsToward: 'CS core', dept: 'Computer Science', approved: 2, denied: 1, lastYear: 2025, note: 'Approval depended on the syllabus covering balanced search trees and hash tables.' },
   { id: 'p-sta247', institution: 'University of Toronto', short: 'U of T', code: 'STA247', title: 'Probability with Computer Applications', nuEquivalent: 'STAT 210', countsToward: 'Stats core', dept: 'Statistics', approved: 3, denied: 1, lastYear: 2025, note: 'Approval depended on the syllabus covering probability distributions and expected value.' },
-  { id: 'p-mat137', institution: 'University of Toronto', short: 'U of T', code: 'MAT137', title: 'Calculus with Proofs', nuEquivalent: 'MATH 220-1 & 220-2', countsToward: 'Math foundation', dept: 'Mathematics', approved: 9, denied: 0, lastYear: 2026 },
+  { id: 'p-mat137', institution: 'University of Toronto', short: 'U of T', code: 'MAT137', title: 'Calculus with Proofs', nuEquivalent: 'MATH 220-1 & MATH 220-2', countsToward: 'Math foundation', dept: 'Mathematics', approved: 9, denied: 0, lastYear: 2026 },
   { id: 'p-phy131', institution: 'University of Toronto', short: 'U of T', code: 'PHY131', title: 'Introduction to Physics I', nuEquivalent: 'PHYSICS 135-1', countsToward: 'Math & science core', dept: 'Physics', approved: 4, denied: 0, lastYear: 2025 },
   { id: 'p-comp250', institution: 'McGill University', short: 'McGill', code: 'COMP 250', title: 'Introduction to Computer Science', nuEquivalent: 'COMP_SCI 214', countsToward: 'CS core', dept: 'Computer Science', approved: 2, denied: 0, lastYear: 2024 },
   { id: 'p-cpsc221', institution: 'University of British Columbia', short: 'UBC', code: 'CPSC 221', title: 'Basic Algorithms and Data Structures', nuEquivalent: 'COMP_SCI 214', countsToward: 'CS core', dept: 'Computer Science', approved: 1, denied: 1, lastYear: 2025, note: 'Approval depended on the syllabus covering balanced search trees and hash tables.' },

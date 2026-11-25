@@ -252,7 +252,7 @@ export default function Planner() {
                 : `On track for ${student.expectedGrad}.`}
           </span>
           <span className="text-[15px] text-muted">
-            {unplannedCount} requirement{unplannedCount === 1 ? '' : 's'} not yet planned
+            {unplannedCount} requirement{unplannedCount === 1 ? '' : 's'} not placed yet (CS, Stats and McCormick)
           </span>
         </div>
       </div>

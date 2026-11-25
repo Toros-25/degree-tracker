@@ -52,7 +52,9 @@ export function RequestCard({
       {dupes.map((code) => (
         <div key={code} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-warn-400 bg-warn-50 px-5 py-3 text-[15px]">
           <AlertTriangle size={18} className="shrink-0 text-warn-700" aria-hidden />
-          <span>You're enrolled in {code} this quarter. This may duplicate credit.</span>
+          <span>
+            <strong>Possible duplicate credit:</strong> you're enrolled in {code} this quarter, and {r.from.short} {r.from.code} already counts as {code}.
+          </span>
           {code === demoEvent.approvedCourse && state.suggestions['drop-211'] === 'open' ? (
             <Link to="/changes" className="inline-flex items-center gap-1 font-semibold text-nu-700 underline underline-offset-2">
               Drop it or keep it? <ArrowRight size={15} aria-hidden />

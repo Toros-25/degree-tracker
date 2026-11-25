@@ -209,7 +209,7 @@ export function plannerChecks(s: AppState): { conflicts: Conflict[]; notes: Plan
       kind: 'duplicate',
       course: code,
       quarter: CURRENT_QUARTER,
-      message: `You're enrolled in ${code} this quarter, but ${req.from.short} ${req.from.code} already gives you credit for it.`,
+      message: `Possible duplicate credit: you're enrolled in ${code} this quarter, and ${req.from.short} ${req.from.code} already counts as ${code}.`,
       fix: code === demoEvent.approvedCourse ? 'Drop it?' : `Check with ${req.dept}`,
     })
   })

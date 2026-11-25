@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { X } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { demoEvent, transferRequests } from '../data/alex'
@@ -11,7 +12,14 @@ import { cx } from './ui/cx'
 export function EventNotification() {
   const { state, dispatch } = useApp()
   const navigate = useNavigate()
-  if (!state.eventFired || !state.notificationVisible) return null
+  const visible = state.eventFired && state.notificationVisible
+  // Like a real notification it goes away on its own; the bell in the top bar keeps the way back.
+  useEffect(() => {
+    if (!visible) return
+    const t = window.setTimeout(() => dispatch({ type: 'HIDE_NOTIFICATION' }), 12000)
+    return () => window.clearTimeout(t)
+  }, [visible, dispatch])
+  if (!visible) return null
 
   const req = transferRequests.find((r) => r.id === demoEvent.requestId)!
   const moves = demoEvent.suggestions.filter((sg) => !sg.isConflict).length
@@ -25,7 +33,7 @@ export function EventNotification() {
     <div
       role="alert"
       className={cx(
-        'animate-fade-in fixed z-50 rounded-2xl border border-line bg-panel shadow-2xl',
+        'animate-fade-in fixed z-[35] rounded-2xl border border-line bg-panel shadow-2xl',
         'right-6 top-20 w-[400px]',
         'max-sm:inset-x-2 max-sm:top-2 max-sm:w-auto max-sm:rounded-3xl max-sm:bg-white/95 max-sm:backdrop-blur',
       )}

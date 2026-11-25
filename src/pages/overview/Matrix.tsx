@@ -164,13 +164,13 @@ export function Matrix({ school, onOpen }: { school: School; onOpen: (t: DrawerT
                       <span className="font-bold">{code}</span>
                       {isBoth && <CourseTag tag="BOTH" />}
                     </span>
-                    <span className="block truncate text-sm text-ink/80" title={course.title}>
+                    <span className="line-clamp-2 block text-sm leading-snug text-ink/80" title={course.title}>
                       {course.title}
                     </span>
                     <span className="block text-xs leading-snug text-muted">{courseNote(state, code)}</span>
                     {duplicate && (
                       <span className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-warn-700">
-                        <AlertTriangle size={13} aria-hidden /> Also enrolled now: possible duplicate credit
+                        <AlertTriangle size={13} aria-hidden /> Possible duplicate credit: also enrolled now
                       </span>
                     )}
                   </th>

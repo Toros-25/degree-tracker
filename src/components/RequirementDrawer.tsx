@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowRight, BookOpen, Layers } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { assumedExplanation, programNames, schoolNames } from '../data/alex'
+import { DROP_DEADLINE, assumedExplanation, demoEvent, programNames, schoolNames, student } from '../data/alex'
 import { itemFollowUp, requestFollowUp, type Draft } from '../data/drafts'
 import type { RequirementArea, RequirementItem, School } from '../data/types'
 import { useApp } from '../state/AppState'
@@ -30,10 +30,13 @@ export interface DrawerTarget {
   area: RequirementArea
 }
 
-const certaintyCopy = {
-  official: 'Official — follows directly from the catalog rule below and your record.',
-  pending: 'Pending — a department still has to decide.',
-  assumed: `Assumed — ${assumedExplanation}`,
+function certaintyText(certainty: 'official' | 'pending' | 'assumed', status: string, hasCourse: boolean) {
+  if (!hasCourse) return 'No course assigned yet, so there is nothing to confirm. Any course that meets the rule below will count.'
+  if (certainty === 'pending') return 'Pending: a department still has to decide.'
+  if (certainty === 'assumed') return `Assumed: ${assumedExplanation}`
+  if (status === 'done') return 'Official: the course is on your record, and the rule below says it counts.'
+  if (status === 'in_progress') return 'Official rule: it will count once you pass it this quarter.'
+  return 'Official rule: the rule below says it counts once you take it.'
 }
 
 /** Detail drawer for one requirement: courses used, status, certainty, source rule, and next step. */
@@ -68,6 +71,12 @@ export function RequirementDrawer({ target, school, onClose }: { target: DrawerT
         <ArrowRight size={18} aria-hidden />
       </Button>
     )
+  } else if ((status === 'not_started' || status === 'planned') && !area.schools.includes(student.targetSchool)) {
+    action = (
+      <p className="text-center text-[15px] text-muted">
+        {schoolNames.weinberg.short}-only requirement. You won't need it after your switch to {schoolNames.mccormick.short}, so it isn't in the planner.
+      </p>
+    )
   } else if (status === 'not_started' || status === 'planned') {
     const to = code ? `/planner?highlight=${encodeURIComponent(code)}` : '/planner'
     action = (
@@ -94,7 +103,7 @@ export function RequirementDrawer({ target, school, onClose }: { target: DrawerT
                 {code} → {areaSingular(area)}
                 {isBoth && <CourseTag tag="BOTH" />}
               </span>
-              {item.label !== areaSingular(area) && <span className="text-[15px] font-medium text-muted">Requirement: {item.label}</span>}
+              {!item.label.startsWith(areaSingular(area)) && <span className="text-[15px] font-medium text-muted">Requirement: {item.label}</span>}
             </span>
           ) : (
             item.label
@@ -118,15 +127,22 @@ export function RequirementDrawer({ target, school, onClose }: { target: DrawerT
           <div className="mb-6 flex gap-3 rounded-xl border border-warn-400 bg-warn-50 p-4 text-[15px]">
             <AlertTriangle size={20} className="mt-0.5 shrink-0 text-warn-700" aria-hidden />
             <p>
-              <strong>Possible duplicate credit.</strong> You're enrolled in {code} this quarter, but {duplicate.from.short}{' '}
-              {duplicate.from.code} already gives you credit for it. Check with {duplicate.dept} before the drop deadline.
+              <strong>Possible duplicate credit:</strong> you're enrolled in {code} this quarter, and {duplicate.from.short} {duplicate.from.code} already
+              counts as {code}.{' '}
+              {code === demoEvent.approvedCourse && state.suggestions['drop-211'] === 'open' ? (
+                <Link to="/changes" className="font-semibold text-nu-700 underline underline-offset-2">
+                  Drop it or keep it? →
+                </Link>
+              ) : (
+                `Check with ${duplicate.dept} before the drop deadline (${DROP_DEADLINE}).`
+              )}
             </p>
           </div>
         )}
 
         <section className="mb-6">
           <h3 className="mb-2 text-sm font-bold uppercase tracking-wider text-muted">Certainty</h3>
-          <p className="text-[15px]">{certaintyCopy[certainty]}</p>
+          <p className="text-[15px]">{certaintyText(certainty, status, !!code)}</p>
         </section>
 
         <section className="mb-6">

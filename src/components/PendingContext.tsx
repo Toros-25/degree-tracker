@@ -28,7 +28,7 @@ export function PendingContext({
 
   if (variant === 'compact') {
     return (
-      <span className={cx('inline-flex flex-col items-start gap-1', className)}>
+      <span data-pending-context className={cx('inline-flex flex-col items-start gap-1', className)}>
         <Badge tone="pending" size="sm">{label}</Badge>
         <span className="text-xs font-medium leading-tight text-warn-700">
           {pastApprovals.approved}/{pastApprovals.total} approved · {typicalWait}
@@ -40,7 +40,7 @@ export function PendingContext({
 
   if (variant === 'line') {
     return (
-      <span className={cx('inline-flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
+      <span data-pending-context className={cx('inline-flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
         <Badge tone="pending" size="sm">{label}</Badge>
         <span className="text-sm font-medium text-warn-700">
           {pastApprovals.approved}/{pastApprovals.total} approved before · {typicalWait} ·{' '}
@@ -52,7 +52,7 @@ export function PendingContext({
 
   if (variant === 'inline') {
     return (
-      <span className={cx('inline-flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
+      <span data-pending-context className={cx('inline-flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
         <Badge tone="pending" size="sm">{label}</Badge>
         <span className="text-sm font-medium text-warn-700">
           {handledBy} · {approvals} · typical wait {typicalWait} ·{' '}
@@ -64,7 +64,7 @@ export function PendingContext({
 
   const elapsed = daysBetween(context.since)
   return (
-    <div className={cx('rounded-xl border border-warn-200 bg-warn-50 p-4', className)}>
+    <div data-pending-context className={cx('rounded-xl border border-warn-200 bg-warn-50 p-4', className)}>
       <div className="mb-3 flex items-center gap-2">
         <Badge tone="pending">{label}</Badge>
         <span className="text-sm text-warn-700">

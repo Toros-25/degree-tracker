@@ -122,7 +122,17 @@ export function Checklist({ school, onOpen }: { school: School; onOpen: (t: Draw
                           <StatusBadge status={status as Exclude<typeof status, 'pending'>} size="sm" />
                         )}
                       </td>
-                      <td className="px-3 py-2.5 text-sm">{code ? certaintyLabel[effectiveCertainty(state, item)] : <span className="text-muted">—</span>}</td>
+                      <td className="px-3 py-2.5 text-sm">
+                        {code && status !== 'not_started' ? (
+                          status === 'planned' || status === 'in_progress' ? (
+                            <span className="text-muted">Not taken yet</span>
+                          ) : (
+                            certaintyLabel[effectiveCertainty(state, item)]
+                          )
+                        ) : (
+                          <span className="text-muted">—</span>
+                        )}
+                      </td>
                       <td className="px-3 py-2.5 text-sm text-muted">
                         {pending ? (
                           <span className="text-warn-700">
@@ -133,7 +143,7 @@ export function Checklist({ school, onOpen }: { school: School; onOpen: (t: Draw
                         )}
                         {code && hasDuplicateEnrollment(state, code) && (
                           <span className="mt-1 flex items-center gap-1 font-semibold text-warn-700">
-                            <AlertTriangle size={14} aria-hidden /> Also enrolled now: possible duplicate credit
+                            <AlertTriangle size={14} aria-hidden /> Possible duplicate credit: also enrolled now
                           </span>
                         )}
                       </td>

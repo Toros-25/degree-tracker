@@ -2,7 +2,7 @@ import { useDraggable } from '@dnd-kit/core'
 import type { KeyboardEventHandler, PointerEventHandler } from 'react'
 import { AlertTriangle, ArrowRight, GripVertical, Info, Sparkles } from 'lucide-react'
 import type { QuarterId, Suggestion } from '../../data/types'
-import { getCourse, isItemToken, tokenName, type Conflict, type PlannerNote } from '../../state/selectors'
+import { getCourse, getItem, isItemToken, itemIdFromToken, tokenName, type Conflict, type PlannerNote } from '../../state/selectors'
 import { CourseTag } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { cx } from '../../components/ui/cx'
@@ -15,6 +15,14 @@ export interface CardFix {
   label: string
 }
 
+/** "Humanities · " when the placeholder fills a specific slot whose name differs from the chip. */
+function placeholderSlot(token: string) {
+  const hit = getItem(itemIdFromToken(token))
+  if (!hit) return ''
+  const chip = hit.area.chipLabel ?? hit.area.name
+  return hit.item.label.startsWith(chip) ? '' : `${hit.item.label} · `
+}
+
 /** Visual body shared by the real card and the drag overlay. */
 export function CardBody({ token, tag }: { token: string; tag: 'CS' | 'STAT' | 'BOTH' | 'SCHOOL' }) {
   const placeholder = isItemToken(token)
@@ -24,7 +32,9 @@ export function CardBody({ token, tag }: { token: string; tag: 'CS' | 'STAT' | '
         <span className="whitespace-nowrap font-bold leading-tight">{tokenName(token)}</span>
         <CourseTag tag={tag} />
       </div>
-      <p className="mt-0.5 text-sm leading-snug text-muted">{placeholder ? 'Course not chosen yet' : getCourse(token)?.title}</p>
+      <p className="mt-0.5 text-sm leading-snug text-muted">
+        {placeholder ? `${placeholderSlot(token)}course not chosen yet` : getCourse(token)?.title}
+      </p>
     </div>
   )
 }
@@ -125,7 +135,7 @@ export function PlannerCard({
             <Sparkles size={15} className="mt-0.5 shrink-0" aria-hidden />
             Suggestion: {suggestion.title.replace(`${suggestion.course} `, '')}
           </p>
-          <div className="mt-1.5 flex gap-2 pl-5">
+          <div className="mt-1.5 flex flex-wrap gap-1.5">
             <Button size="sm" onClick={() => onSuggestion(suggestion.id, true)}>
               {suggestion.applyLabel}
             </Button>

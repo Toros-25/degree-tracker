@@ -189,6 +189,28 @@ All A6 numbers and quotes come from the A6 table in `CLAUDE.md`. Nothing here is
 
 ---
 
+## Consistency audit (Stage 6)
+
+The audit was a scripted sweep in headless Chrome of every screen and both schools, before and after the demo event, at 1280×720 and 1440×900. It opened all 24 requirement drawers, every transfer request and every past-approval row, plus a manual read for wording. Problems found and fixed:
+
+| # | Check | Problem | Fix |
+|---|---|---|---|
+| 1 | Overflow | Planner: the 214 suggestion's Apply/Dismiss overflowed its card and widened Spring 2027 at 1280. | Buttons wrap inside the card. |
+| 2 | Overflow | Drawers were briefly wider than the viewport while sliding in. | The drawer layer clips its own animation. |
+| 3 | Same name | One requirement had three names: "Stats elective 3" (Overview), "Stats 300-level elective" (Planner), and "Stats elective 2" under a "Stats 300-level elective" title (drawer). The Planner's Engineering distribution placeholder never said it was the "Humanities" slot. | Item labels now read "Stats 300-level elective 1–3", and Planner placeholders name their slot ("Humanities · course not chosen yet"). |
+| 4 | Same name | MAT137's equivalent was "MATH 220-1 & 220-2" in Search but "MATH 220-1 & MATH 220-2" in My requests. | Written the same way everywhere. |
+| 5 | Wording | "Official" was used for courses not yet taken, and for requirements with no course at all. | The certainty text now depends on the record: "Official: on your record…", "Official rule: counts once you take it", "No course assigned yet". The checklist shows "Not taken yet". |
+| 6 | Wording | Duplicate credit was phrased four different ways across screens. | It is now "Possible duplicate credit: you're enrolled in X this quarter, and U of T Y already counts as X" everywhere. |
+| 7 | Counts | Overview "8 remaining" vs Planner "5 not yet planned" looked contradictory. They measure different scopes: the CS degree including planned courses, vs everything not placed across both majors. | The planner label now states its scope: "not placed yet (CS, Stats and McCormick)". |
+| 8 | Flow | In the Weinberg view, Weinberg-only requirements offered "Plan this in the Planner", but the planner plans McCormick. | The drawer now explains that the requirement goes away after the switch. |
+| 9 | Consistency | After the event, the 211 drawer said "Check with Computer Science" while every other screen pointed to the Drop/Keep decision. | The drawer links to "Drop it or keep it? →" too. |
+| 10 | Truncation | Overview cut course titles off with an ellipsis. | Titles wrap to two lines. |
+| 11 | Layering | The approval notification sat above drawers and modals and never went away by itself. | It now sits below overlays and hides after 12 s; the top-bar bell keeps the way back. |
+
+**Passed with no changes needed:** the demo event and Reset from all five screens · planner Undo · planned quarters identical on Overview and Planner after a move · no placeholder text or brackets · COMP_SCI 211/214 never mislabeled · every orange Pending badge sits inside its `PendingContext` (checked automatically via a data attribute) · no page-level horizontal scroll at 1280×720 · no console errors · `npm run build` passes with zero TypeScript errors.
+
+---
+
 ## Sketch contradictions fixed for A7
 1. COMP_SCI 211 = Fundamentals II; COMP_SCI 214 = Data Structures (Sketch A had 214 as both).
 2. "Discrete math · from U of T transfer · Pending" (A) matched no request. It is now COMP_SCI 212, completed at NU.
