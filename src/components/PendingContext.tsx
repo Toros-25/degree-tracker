@@ -14,11 +14,14 @@ export function PendingContext({
   variant = 'inline',
   label = 'Pending',
   className,
+  hide = [],
 }: {
   context: Ctx
   variant?: 'compact' | 'line' | 'inline' | 'full'
   label?: string
   className?: string
+  /** Full variant only: omit rows already shown right next to it */
+  hide?: ('who' | 'wait')[]
 }) {
   const { handledBy, pastApprovals, typicalWait, action } = context
   const approvals = `approved ${pastApprovals.approved} of ${pastApprovals.total} times before`
@@ -69,23 +72,31 @@ export function PendingContext({
         </span>
       </div>
       <dl className="grid grid-cols-[22px_1fr] gap-x-2 gap-y-3 text-[15px]">
-        <UserRound size={18} className="mt-0.5 text-warn-700" aria-hidden />
-        <div>
-          <dt className="text-xs font-bold uppercase tracking-wide text-muted">Who has it</dt>
-          <dd>{handledBy}</dd>
-        </div>
+        {!hide.includes('who') && (
+          <>
+            <UserRound size={18} className="mt-0.5 text-warn-700" aria-hidden />
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Who has it</dt>
+              <dd>{handledBy}</dd>
+            </div>
+          </>
+        )}
         <History size={18} className="mt-0.5 text-warn-700" aria-hidden />
         <div>
           <dt className="text-xs font-bold uppercase tracking-wide text-muted">Past decisions</dt>
           <dd>{approvals[0].toUpperCase() + approvals.slice(1)}</dd>
         </div>
-        <CalendarClock size={18} className="mt-0.5 text-warn-700" aria-hidden />
-        <div>
-          <dt className="text-xs font-bold uppercase tracking-wide text-muted">Typical wait</dt>
-          <dd>
-            {typicalWait} <span className="text-muted">(it's been {elapsed} days)</span>
-          </dd>
-        </div>
+        {!hide.includes('wait') && (
+          <>
+            <CalendarClock size={18} className="mt-0.5 text-warn-700" aria-hidden />
+            <div>
+              <dt className="text-xs font-bold uppercase tracking-wide text-muted">Typical wait</dt>
+              <dd>
+                {typicalWait} <span className="text-muted">(it's been {elapsed} days)</span>
+              </dd>
+            </div>
+          </>
+        )}
         {action.needed ? (
           <CircleAlert size={18} className="mt-0.5 text-warn-700" aria-hidden />
         ) : (

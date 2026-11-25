@@ -21,6 +21,8 @@ export interface PendingContext {
   handledBy: string
   pastApprovals: { approved: number; total: number }
   typicalWait: string
+  /** Typical wait in days, used to judge whether a follow-up is reasonable */
+  typicalDays: number
   /** ISO date the request went in */
   since: string
   action: { needed: boolean; text: string }
@@ -91,7 +93,6 @@ export interface TransferRequest {
   context: PendingContext
   /** Concrete syllabus topics the department looks for (used in follow-up drafts) */
   syllabusTopics?: string
-  duplicateWarning?: { course: string; text: string; contact: string }
 }
 
 export interface Precedent {

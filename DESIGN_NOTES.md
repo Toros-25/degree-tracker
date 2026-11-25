@@ -82,6 +82,36 @@ All A6 numbers and quotes come from the A6 table in `CLAUDE.md`. Nothing here is
 
 ---
 
+## Transfer Credits (Stage 3)
+
+### My requests: package-style status timeline
+- **Serves:** N2, N3 · T1, T2
+- **A6 evidence:** Q2, where without context participants either assumed approval (5/6 with no badge) or wanted to email right away (4/6 with the badge alone).
+- **Principles:** Visibility of system status · Match between system and the real world (tracking a parcel).
+- **Change since A5 (Sketch D):** Each request shows Submitted → Received by dept → In review → Decided with dates. The current step is orange, and decided requests are purple all the way. Undecided requests never show a badge alone: the card reads "In review · 14 days" with "6/6 approved · ~2 weeks" beneath it. Filter chips (All / In review / Decided) show live counts; "In review" covers anything not yet decided.
+
+### Who's handling it, typical wait, and a pre-filled follow-up
+- **Serves:** N3 · T2
+- **A6 evidence:** Q2. P4: "If it just says 'Pending' I'm gonna panic and email like three different people."
+- **Principles:** Visibility of system status · Help users recognize and recover · Error prevention (no follow-up storms).
+- **Change:** The side panel replaces Sketch D's "[Contact name]" with a real office and role (CS Undergraduate Office · Transfer credit coordinator). It compares days elapsed with the typical wait ("Day 14 of about 14. A follow-up is reasonable now." vs "Day 6 of about 21. Still within the typical wait"), so students know *when* following up is worth it. **Send follow-up** opens a pre-filled draft that mentions the submit date, the syllabus topics (recursion and linked lists) and the drop deadline. It offers Copy only, and nothing is sent. The panel also lists **what this request affects** (which requirements and their current status), tying transfer credit back to N2.
+
+### Duplicate-credit warning
+- **Serves:** N2 · T2
+- **Principles:** Error prevention · Help users recognize, diagnose, recover from errors.
+- **Change:** The warning is no longer hand-placed on one card. It is derived: any approved transfer whose course Alex is also enrolled in now shows the orange banner "You're enrolled in PHYSICS 135-1 this quarter. This may duplicate credit. Check with Physics →". Check with Physics opens a pre-filled question that mentions the drop deadline. The same rule makes the COMP_SCI 211 warning appear automatically after the CSC148 approval, keeping the screens consistent.
+
+### Search past approvals with Mixed flagged orange
+- **Serves:** N2 · T2
+- **Principles:** Recognition rather than recall · Visibility · Transparency.
+- **Change since A5 (Sketch E):**
+  - The search box and the Institution / NU department / Decision / Year filters really filter the precedent table.
+  - Mixed results (approved some times, denied others) get an orange badge, tint and border, with a one-line legend.
+  - The course history panel replaces "syllabus covering X" with concrete topics ("balanced search trees and hash tables").
+  - **Start a request for this course** opens a pre-filled form. Saving adds the request to *My requests* at "Submitted · today", in memory only. If Alex already has a request for that course, the panel links to it instead of allowing a duplicate.
+
+---
+
 ## Sketch contradictions fixed for A7
 1. COMP_SCI 211 = Fundamentals II; COMP_SCI 214 = Data Structures (Sketch A had 214 as both).
 2. "Discrete math · from U of T transfer · Pending" (A) matched no request. It is now COMP_SCI 212, completed at NU.

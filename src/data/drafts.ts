@@ -59,3 +59,22 @@ export function itemFollowUp(item: RequirementItem, areaSingular: string, planne
     body: lines.join('\n'),
   }
 }
+
+/** Ask the department about a course Alex is enrolled in but already has transfer credit for. */
+export function duplicateFollowUp(r: TransferRequest, code: string): Draft {
+  return {
+    to: contactByName(r.context.handledBy),
+    subject: `Possible duplicate credit: ${code} (${r.from.short} ${r.from.code} approved)`,
+    body: [
+      'Hello,',
+      '',
+      `My transfer credit for ${r.from.institution} ${r.from.code} (${r.from.title}) was approved on ${formatDate(r.dates.decided!)} as ${code}. ` +
+        `I'm also enrolled in ${code} this quarter.`,
+      '',
+      `Would taking it again duplicate credit? If so, I'll drop it before the drop deadline (${DROP_DEADLINE}).`,
+      '',
+      'Thank you,',
+      student.name,
+    ].join('\n'),
+  }
+}

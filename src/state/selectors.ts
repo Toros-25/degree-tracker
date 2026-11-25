@@ -331,3 +331,43 @@ export function itemNote(s: AppState, item: RequirementItem) {
   const q = plannedQuarterOf(s, ITEM_TOKEN + item.id)
   return q ? `Planned ${quarterLabel(q)} (course not chosen yet)` : 'Not planned yet'
 }
+
+// ---------------------------------------------------------------- transfer credits
+
+export const STAGES = ['submitted', 'received', 'in_review', 'decided'] as const
+export const stageNames: Record<TransferRequest['stage'], string> = {
+  submitted: 'Submitted',
+  received: 'Received by dept',
+  in_review: 'In review',
+  decided: 'Decided',
+}
+
+export const isUndecided = (r: TransferRequest) => r.stage !== 'decided'
+
+/** Badge text, e.g. "In review · 14 days" or "Approved Sep 12". */
+export function requestBadgeLabel(r: TransferRequest) {
+  if (r.stage === 'decided') return `${r.decision === 'approved' ? 'Approved' : 'Denied'} ${formatDate(r.dates.decided!)}`
+  const short = r.stage === 'received' ? 'Received' : stageNames[r.stage]
+  const days = daysBetween(r.dates.submitted)
+  return `${short} · ${days === 0 ? 'today' : days === 1 ? '1 day' : `${days} days`}`
+}
+
+/** Whether a follow-up makes sense yet, judged against the typical wait. */
+export function followUpAdvice(r: TransferRequest): { tone: 'calm' | 'nudge' | 'late'; text: string } {
+  const days = daysBetween(r.dates.submitted)
+  const typical = r.context.typicalDays
+  if (days > typical + 2) return { tone: 'late', text: `Day ${days}, past the typical ${r.context.typicalWait}. Following up is a good idea.` }
+  if (days >= typical - 2) return { tone: 'nudge', text: `Day ${days} of about ${typical}. A follow-up is reasonable now.` }
+  return { tone: 'calm', text: `Day ${days} of about ${typical}. Still within the typical wait, so no need to follow up yet.` }
+}
+
+/** Approved requests whose course Alex is also enrolled in now (possible duplicate credit). */
+export function duplicateCourses(s: AppState, r: TransferRequest) {
+  return isApproved(r) ? r.to.filter((code) => hasDuplicateEnrollment(s, code)) : []
+}
+
+export type PrecedentDecision = 'approved' | 'denied' | 'mixed'
+export function precedentDecision(p: { approved: number; denied: number }): PrecedentDecision {
+  if (p.approved && p.denied) return 'mixed'
+  return p.approved ? 'approved' : 'denied'
+}

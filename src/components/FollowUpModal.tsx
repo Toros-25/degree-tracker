@@ -22,10 +22,10 @@ async function copyText(text: string) {
 /** Pre-filled message to the right office. Copy only — the prototype never sends anything. */
 export function FollowUpModal({ draft, onClose, title = 'Send follow-up' }: { draft: Draft | null; onClose: () => void; title?: string }) {
   const [body, setBody] = useState('')
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<boolean | null>(null)
   useEffect(() => {
     setBody(draft?.body ?? '')
-    setCopied(false)
+    setCopied(null)
   }, [draft])
 
   if (!draft) return null
@@ -67,11 +67,14 @@ export function FollowUpModal({ draft, onClose, title = 'Send follow-up' }: { dr
         value={body}
         onChange={(e) => {
           setBody(e.target.value)
-          setCopied(false)
+          setCopied(null)
         }}
         rows={11}
         className="w-full resize-y rounded-lg border border-line-strong bg-white p-3 text-[15px] leading-relaxed outline-none focus:border-nu-600"
       />
+      {copied === false && (
+        <p className="mt-2 text-sm font-semibold text-warn-700">Couldn't copy automatically. Select the message and press ⌘C / Ctrl+C.</p>
+      )}
       <p className="mt-3 flex items-center gap-2 text-sm text-muted">
         <Info size={16} aria-hidden />
         Nothing is sent from this prototype. Copy the message into your email.
