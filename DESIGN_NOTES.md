@@ -35,6 +35,53 @@ All A6 numbers and quotes come from the A6 table in `CLAUDE.md`. Nothing here is
 
 ---
 
+## Overview / Progress (Stage 2)
+
+### Course × requirement matrix as the default view
+- **Serves:** N1, N2 · T1, T2
+- **A6 evidence (Q1):** Participants found that COMP_SCI 214 counts for both majors on 2/6 with the Smart Checklist (A) vs 6/6 with the Double-Count Matrix (C), about 3× faster on C. P3: "Oh wait, 214 counts for Stats too? I never would've caught that flipping between tabs."
+- **Principles:** Visibility of system status · Recognition rather than recall.
+- **Change since A5/A6:** The matrix now shows both majors *and* the school requirements side by side. Each column header shows "x/y done" and any pending count. A "Not started yet" row keeps remaining requirements visible, and course rows are grouped (CS, Statistics & math, School). Cells show text badges instead of Sketch C's dots, so status is never carried by color or shape alone.
+
+### Checklist toggle (spreadsheet-style, same data)
+- **Serves:** N1 · T1
+- **A6 evidence (Q1):** 2/6 preferred the checklist (4/6 preferred the matrix). P2: "Honestly the tabs feel like my own Google Sheet, which is kind of comforting."
+- **Principles:** Match between system and the real world · Consistency and standards.
+- **Change:** The checklist is one click away, with tabs per program (CS · Statistics · School requirements). It reads the same selectors as the matrix, so the numbers always agree. Sketch A's manual checkboxes and "Mark as updated" are gone because status now comes from the record, not manual entry.
+
+### "Counts for both majors" filter
+- **Serves:** N2 · T2
+- **A6 evidence (Q1):** Participants asked for "show me what counts twice"; 6/6 found the double-count on C vs 2/6 on A.
+- **Principles:** Recognition rather than recall · Visibility.
+- **Change:** New in A7. The filter moves double-counting courses to the top under a purple "Counts for both majors" band, outlines them, and dims everything else. A one-line explanation reads: "COMP_SCI 214 counts toward CS core and Stats 300-level elective (Stats confirmation pending)." A BOTH tag appears next to the course everywhere.
+
+### Solid-orange pending with full context
+- **Serves:** N3 · T2
+- **A6 evidence:** Q1, where the small pending marker in C was spotted by only 4/6 (vs 6/6 on A). Q2, sign-up likelihood (1–5): badge alone 2.0, badge + context 3.7.
+- **Principles:** Visibility of system status · Progressive disclosure.
+- **Change:** Pending rows get an orange tint, a thick orange left border and a solid orange text badge. A sub-row directly beneath spells out who has it, past approvals, typical wait, whether action is needed and the backup plan. A "Waiting on departments" card at the top lists all pending items, so pending is visible before any scrolling.
+
+### Requirement detail drawer with source rule
+- **Serves:** N1, N2, N3 · T2
+- **A6 evidence:** Q2. P1: "Approved six out of six times? I'd probably risk it. Just tell me what my backup is."
+- **Principles:** Transparency/provenance · Progressive disclosure · Help users recover (next step).
+- **Change:** Clicking any cell or checklist row opens one drawer showing:
+  - status, or the full Pending context
+  - certainty with an explanation
+  - the course used and where it came from
+  - "Also counts toward" links
+  - any duplicate-credit warning
+  - the quoted source rule
+
+  The footer always offers the next step: "Ask the Statistics department" (a pre-filled draft, copy only, never sent), "Send follow-up", or "Plan this in the Planner".
+
+### School toggle: Current (Weinberg BA) vs Target (McCormick BS)
+- **Serves:** N1 · T1
+- **Principles:** Visibility · Recognition rather than recall.
+- **Change (from Sketch B):** The toggle re-computes every number on the page; for example, the CS degree is 55% under McCormick and 50% under Weinberg. A derived one-liner reads: "Switching to McCormick adds 3 requirements and removes 2." "See differences" opens a drawer listing the +3 and −2 areas with progress, explaining that McCormick-only mappings stay Assumed until the school transfer is approved. McCormick-only columns carry a "New" tag.
+
+---
+
 ## Sketch contradictions fixed for A7
 1. COMP_SCI 211 = Fundamentals II; COMP_SCI 214 = Data Structures (Sketch A had 214 as both).
 2. "Discrete math · from U of T transfer · Pending" (A) matched no request. It is now COMP_SCI 212, completed at NU.

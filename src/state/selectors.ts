@@ -69,9 +69,9 @@ export function isCourseDone(s: AppState, code: string) {
 /** How the course was completed, for drawer copy. */
 export function completionSource(s: AppState, code: string) {
   const nu = completions.find((c) => c.code === code)
-  if (nu && nu.via.kind === 'nu') return `Completed at Northwestern · ${quarterLabel(nu.via.quarter)}`
+  if (nu && nu.via.kind === 'nu') return `Completed ${quarterLabel(nu.via.quarter)}`
   const req = transferCredits(s).get(code)
-  if (req) return `Transfer credit · ${req.from.short} ${req.from.code} (approved ${formatDate(req.dates.decided!)})`
+  if (req) return `Transfer · ${req.from.short} ${req.from.code} (approved ${formatDate(req.dates.decided!)})`
   return null
 }
 
@@ -106,6 +106,9 @@ export function itemStatus(s: AppState, item: RequirementItem): ReqStatus {
   }
   return plannedQuarterOf(s, ITEM_TOKEN + item.id) ? 'planned' : 'not_started'
 }
+
+/** "Tech elective" for "Tech electives"; unchanged when the name is already singular. */
+export const areaSingular = (a: RequirementArea) => a.singular ?? a.name
 
 export const areasFor = (school: School, program?: Program) =>
   requirementAreas.filter((a) => a.schools.includes(school) && (!program || a.program === program))
@@ -267,4 +270,64 @@ export function remainingItems(s: AppState, school: School) {
   return areasFor(school).flatMap((area) =>
     area.items.filter((i) => !i.courseCode && itemStatus(s, i) === 'not_started').map((item) => ({ item, area })),
   )
+}
+
+// ---------------------------------------------------------------- overview helpers
+
+/** Enrolled now in a course that approved transfer credit already covers (and not resolved). */
+export function hasDuplicateEnrollment(s: AppState, code: string) {
+  return isEnrolledNow(s, code) && transferCredits(s).has(code) && !s.keptEnrollments.includes(code)
+}
+
+const programOrder: Program[] = ['cs', 'stat', 'school']
+
+/** Course codes linked to any requirement for this school, ordered CS → Stats → school, then by code. */
+export function courseRows(school: School) {
+  const firstProgram = new Map<string, number>()
+  areasFor(school).forEach((a) =>
+    a.items.forEach((i) => {
+      if (!i.courseCode) return
+      const rank = programOrder.indexOf(a.program)
+      firstProgram.set(i.courseCode, Math.min(firstProgram.get(i.courseCode) ?? 99, rank))
+    }),
+  )
+  return [...firstProgram.entries()]
+    .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], 'en', { numeric: true }))
+    .map(([code, rank]) => ({ code, group: programOrder[rank] }))
+}
+
+/** One-line provenance for a course: where it stands and where it came from. */
+export function courseNote(s: AppState, code: string): string {
+  const parts: string[] = []
+  const done = completionSource(s, code)
+  if (done) parts.push(done)
+  if (isEnrolledNow(s, code)) parts.push(`Enrolled ${quarterLabel(CURRENT_QUARTER)}`)
+  if (s.droppedEnrollments.includes(code)) parts.push(`Marked to drop (${quarterLabel(CURRENT_QUARTER)})`)
+  const pendingReq = s.requests.find((r) => r.stage !== 'decided' && r.to.includes(code))
+  if (pendingReq) {
+    const stage = pendingReq.stage === 'in_review' ? 'in review' : pendingReq.stage === 'received' ? 'received by dept' : 'submitted'
+    parts.push(`Transfer ${pendingReq.from.short} ${pendingReq.from.code} ${stage}`)
+  }
+  const q = plannedQuarterOf(s, code)
+  if (q && !done) parts.push(`Planned ${quarterLabel(q)}`)
+  return parts.join(' · ') || 'Not planned yet'
+}
+
+/** Requirement items (across all areas) that use this course, optionally excluding one. */
+export function linksForCourse(code: string, excludeItemId?: string) {
+  return itemsForCourse(code).filter(({ item }) => item.id !== excludeItemId)
+}
+
+/** Items currently Pending for a school, in display order. */
+export function pendingItems(s: AppState, school: School) {
+  return areasFor(school).flatMap((area) =>
+    area.items.filter((i) => itemStatus(s, i) === 'pending').map((item) => ({ item, area })),
+  )
+}
+
+/** Provenance line for a requirement item (course note, or placeholder placement). */
+export function itemNote(s: AppState, item: RequirementItem) {
+  if (item.courseCode) return courseNote(s, item.courseCode)
+  const q = plannedQuarterOf(s, ITEM_TOKEN + item.id)
+  return q ? `Planned ${quarterLabel(q)} (course not chosen yet)` : 'Not planned yet'
 }

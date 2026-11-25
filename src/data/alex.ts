@@ -194,6 +194,7 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'cs-tech',
     name: 'Tech electives',
+    singular: 'Tech elective',
     program: 'cs',
     schools: ['weinberg', 'mccormick'],
     chipLabel: 'Tech elective',
@@ -220,6 +221,8 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'stat-300',
     name: 'Stats 300-level electives',
+    short: 'Stats 300-level',
+    singular: 'Stats 300-level elective',
     program: 'stat',
     schools: ['weinberg', 'mccormick'],
     chipLabel: 'Stats 300-level elective',
@@ -251,6 +254,7 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'math-sci',
     name: 'Math & science core',
+    short: 'Math & science',
     program: 'school',
     schools: ['weinberg', 'mccormick'],
     sourceRule: { doc: MCC_RULES, section: 'Mathematics and basic science', text: 'MATH 220-1, 220-2, 230-1 plus two basic science courses (e.g. PHYSICS 135-1, CHEM 131).' },
@@ -265,6 +269,7 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'eng-analysis',
     name: 'Engineering analysis',
+    short: 'Eng. analysis',
     program: 'school',
     schools: ['mccormick'],
     sourceRule: { doc: MCC_RULES, section: 'Engineering analysis', text: 'GEN_ENG 205-1 or equivalent.' },
@@ -273,6 +278,7 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'design-comm',
     name: 'Design & communication',
+    short: 'Design & comm.',
     program: 'school',
     schools: ['mccormick'],
     sourceRule: { doc: MCC_RULES, section: 'Design and communication', text: 'DSGN 106-1 and DSGN 106-2.' },
@@ -284,6 +290,7 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'eng-dist',
     name: 'Engineering distribution',
+    short: 'Eng. distribution',
     program: 'school',
     schools: ['mccormick'],
     chipLabel: 'Engineering distribution',
@@ -308,6 +315,7 @@ export const requirementAreas: RequirementArea[] = [
   {
     id: 'wcas-dist',
     name: 'Distribution areas',
+    singular: 'Distribution area',
     program: 'school',
     schools: ['weinberg'],
     chipLabel: 'Distribution area',
@@ -345,6 +353,7 @@ export const transferRequests: TransferRequest[] = [
     stage: 'in_review',
     dates: { submitted: '2026-10-20', received: '2026-10-22', inReview: '2026-10-27' },
     context: pendingContexts.csc148,
+    syllabusTopics: 'recursion and linked lists',
   },
   {
     id: 'req-sta247',
@@ -354,6 +363,7 @@ export const transferRequests: TransferRequest[] = [
     stage: 'received',
     dates: { submitted: '2026-10-28', received: '2026-10-30' },
     context: pendingContexts.sta247,
+    syllabusTopics: 'probability distributions and expected value',
   },
   {
     id: 'req-phy131',

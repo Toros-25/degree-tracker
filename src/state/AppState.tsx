@@ -1,10 +1,18 @@
 // In-memory app state seeded from src/data/alex.ts. "Reset demo" restores the seed.
 
 import { createContext, useContext, useMemo, useReducer, type Dispatch, type ReactNode } from 'react'
-import { TODAY, demoEvent, planSeed, transferRequests } from '../data/alex'
-import type { QuarterId, TransferRequest } from '../data/types'
+import { TODAY, demoEvent, planSeed, student, transferRequests } from '../data/alex'
+import type { Program, QuarterId, School, TransferRequest } from '../data/types'
 
 export type SuggestionState = 'open' | 'applied' | 'dismissed'
+
+/** Overview view settings — kept in app state so they survive navigation and reset with the demo. */
+export interface OverviewUi {
+  view: 'matrix' | 'checklist'
+  school: School
+  tab: Program
+  bothOnly: boolean
+}
 
 export interface AppState {
   eventFired: boolean
@@ -19,6 +27,7 @@ export interface AppState {
   suggestionHistory: string[]
   droppedEnrollments: string[]
   keptEnrollments: string[]
+  overview: OverviewUi
 }
 
 export function seedState(): AppState {
@@ -32,6 +41,7 @@ export function seedState(): AppState {
     suggestionHistory: [],
     droppedEnrollments: [],
     keptEnrollments: [],
+    overview: { view: 'matrix', school: student.targetSchool, tab: 'cs', bothOnly: false },
   }
 }
 
@@ -46,6 +56,7 @@ export type Action =
   | { type: 'ACCEPT_ALL' }
   | { type: 'UNDO_SUGGESTION' }
   | { type: 'ADD_REQUEST'; request: TransferRequest }
+  | { type: 'SET_OVERVIEW'; patch: Partial<OverviewUi> }
 
 function movePlacement(placements: Record<string, string[]>, token: string, to: QuarterId | null, index?: number) {
   const next = Object.fromEntries(Object.entries(placements).map(([q, list]) => [q, list.filter((t) => t !== token)]))
@@ -131,6 +142,8 @@ function reducer(s: AppState, a: Action): AppState {
     }
     case 'ADD_REQUEST':
       return { ...s, requests: [...s.requests, a.request] }
+    case 'SET_OVERVIEW':
+      return { ...s, overview: { ...s.overview, ...a.patch } }
   }
 }
 

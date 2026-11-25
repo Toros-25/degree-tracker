@@ -16,7 +16,7 @@ export function PendingContext({
   className,
 }: {
   context: Ctx
-  variant?: 'compact' | 'inline' | 'full'
+  variant?: 'compact' | 'line' | 'inline' | 'full'
   label?: string
   className?: string
 }) {
@@ -29,8 +29,19 @@ export function PendingContext({
         <Badge tone="pending" size="sm">{label}</Badge>
         <span className="text-xs font-medium leading-tight text-warn-700">
           {pastApprovals.approved}/{pastApprovals.total} approved · {typicalWait}
-          <br />
-          {action.needed ? 'Action needed' : 'No action needed'}
+          {action.needed && <strong className="block">Action needed</strong>}
+        </span>
+      </span>
+    )
+  }
+
+  if (variant === 'line') {
+    return (
+      <span className={cx('inline-flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
+        <Badge tone="pending" size="sm">{label}</Badge>
+        <span className="text-sm font-medium text-warn-700">
+          {pastApprovals.approved}/{pastApprovals.total} approved before · {typicalWait} ·{' '}
+          {action.needed ? <strong>Action needed</strong> : 'No action needed'}
         </span>
       </span>
     )

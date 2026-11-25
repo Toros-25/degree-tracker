@@ -66,6 +66,10 @@ export interface SourceRule {
 export interface RequirementArea {
   id: string
   name: string
+  /** Short column label for the matrix header */
+  short?: string
+  /** Singular form, e.g. "Tech elective" for "Tech electives" */
+  singular?: string
   program: Program
   schools: School[]
   sourceRule: SourceRule
@@ -85,6 +89,8 @@ export interface TransferRequest {
   decision?: 'approved' | 'denied'
   dates: { submitted: string; received?: string; inReview?: string; decided?: string }
   context: PendingContext
+  /** Concrete syllabus topics the department looks for (used in follow-up drafts) */
+  syllabusTopics?: string
   duplicateWarning?: { course: string; text: string; contact: string }
 }
 
